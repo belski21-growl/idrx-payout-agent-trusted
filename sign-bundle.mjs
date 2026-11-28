@@ -6087,6 +6087,7 @@ async function selfCheck() {
     el.innerHTML = '<p class="bad">Periksa mandiri gagal: ' + String(e && e.message ? e.message : e) + "</p>";
     log("Periksa mandiri error: " + String(e && e.message ? e.message : e));
   }
+  if (typeof window !== "undefined") window.__SELFCHECK_DONE__ = true;
   refreshButtons();
 }
 var delegate = {
