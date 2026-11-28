@@ -60,7 +60,7 @@
     "extensions": [
       {
         "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
-        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "description": "Verified by Concordium badge - on-chain agent identity in a CIS-8004 registry",
         "required": false,
         "params": {
           "tokenAddress": null,
