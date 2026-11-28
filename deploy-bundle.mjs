@@ -13522,6 +13522,18 @@ function U4(A5, I6, g4, Q2, C4) {
     B3.__wbindgen_add_to_stack_pointer(16), B3.__wbindgen_free(E3, D3, 1);
   }
 }
+function K2(A5, I6, g4) {
+  let Q2, C4;
+  try {
+    const a4 = B3.__wbindgen_add_to_stack_pointer(-16), h6 = k4(A5, B3.__wbindgen_malloc, B3.__wbindgen_realloc), J3 = G, c4 = k4(I6, B3.__wbindgen_malloc, B3.__wbindgen_realloc), Y3 = G;
+    B3.serializeTypeValue(a4, h6, J3, c4, Y3, y5(g4) ? 16777215 : g4 ? 1 : 0);
+    var E3 = R3().getInt32(a4 + 0, true), D3 = R3().getInt32(a4 + 4, true), w3 = R3().getInt32(a4 + 8, true), o6 = R3().getInt32(a4 + 12, true), N5 = E3, M4 = D3;
+    if (o6) throw N5 = 0, M4 = 0, F2(w3);
+    return Q2 = N5, C4 = M4, i3(N5, M4);
+  } finally {
+    B3.__wbindgen_add_to_stack_pointer(16), B3.__wbindgen_free(Q2, C4, 1);
+  }
+}
 function t3() {
   const A5 = { wbg: {} };
   return A5.wbg.__wbindgen_error_new = function(A6, I6) {
@@ -13889,6 +13901,10 @@ function toProto10(parameter) {
 function serializeInitContractParameters(contractName, parameters, rawSchema, schemaVersion, verboseErrorMessage = false) {
   const serializedParameters = U4(import_json_bigint.default.stringify(parameters), import_buffer12.Buffer.from(rawSchema).toString("hex"), toString(contractName), schemaVersion, verboseErrorMessage);
   return fromBuffer5(import_buffer12.Buffer.from(serializedParameters, "hex"));
+}
+function serializeTypeValue(value, rawSchema, verboseErrorMessage = false) {
+  const serializedValue = K2(import_json_bigint.default.stringify(value), import_buffer12.Buffer.from(rawSchema).toString("hex"), verboseErrorMessage);
+  return fromBuffer5(import_buffer12.Buffer.from(serializedValue, "hex"));
 }
 
 // node_modules/@concordium/web-sdk/lib/esm/types/ContractEvent.js
@@ -26877,14 +26893,13 @@ var FULL_WALLET_CONNECT_NAMESPACE_CONFIG = {
 };
 
 // node_modules/@concordium/wallet-connectors/dist/WalletConnection.js
-function moduleSchemaFromBase64(schemaBase64, version) {
-  return moduleSchema(schemaAsBuffer(schemaBase64), version);
+function typeSchemaFromBase64(schemaBase64) {
+  return typeSchema(schemaAsBuffer(schemaBase64));
 }
-function moduleSchema(schema, version) {
+function typeSchema(schema) {
   return {
-    type: "ModuleSchema",
-    value: schema,
-    version
+    type: "TypeSchema",
+    value: schema
   };
 }
 function schemaAsBuffer(schemaBase64) {
@@ -27126,7 +27141,7 @@ if (typeof window !== "undefined") {
 }
 var DATA = typeof window !== "undefined" && window.__DATA__ ? window.__DATA__ : globalThis.__DATA__;
 var TESTNET_GENESIS = "4221332d34e1694168c2a0c0b3fd0f273809612cb13d000d5c2e00e85f50f796";
-var EXPLORER = "https://testnet.ccdscan.io/transactions/";
+var EXPLORER = "https://testnet.ccdscan.io/";
 var logEl = typeof document !== "undefined" ? document.getElementById("log") : null;
 var log = (m3) => {
   if (logEl) logEl.textContent += m3 + "\n";
@@ -27153,8 +27168,8 @@ function refreshButtons() {
 async function selfCheck() {
   const el = document.getElementById("selfcheck");
   try {
-    const schemaBuf = b64ToUint8(DATA.schemaB64).buffer;
-    const serialized = serializeInitContractParameters(ContractName_exports.fromString(DATA.contract), DATA.initParamJson, schemaBuf);
+    const typeSchemaBuf = b64ToUint8(DATA.initTypeSchemaB64).buffer;
+    const serialized = serializeTypeValue(DATA.initParamJson, typeSchemaBuf);
     const got = bytesToHex2(serialized);
     const match = got.toLowerCase() === DATA.expectedInitHex.toLowerCase();
     selfCheckOk = match;
@@ -27224,7 +27239,7 @@ if (typeof document !== "undefined") {
         { source }
       );
       out.dataset.hash = hash2;
-      out.innerHTML = '<p class="ok">Terkirim.</p><p>Tx hash: <code>' + hash2 + '</code><br><a href="' + EXPLORER + hash2 + '" target="_blank" rel="noopener">Lihat di testnet CCDScan</a></p><p>Tunggu sekitar 10 detik, lalu tekan tombol di langkah 3.</p>';
+      out.innerHTML = '<p class="ok">Terkirim.</p><p>Tx hash: <code>' + hash2 + '</code><br><a href="' + EXPLORER + '" target="_blank" rel="noopener">Cari di testnet CCDScan (tempel hash di kolom search)</a></p><p>Tunggu sekitar 10 detik, lalu tekan tombol di langkah 3.</p>';
       log("Deploy terkirim: " + hash2);
     } catch (e2) {
       out.innerHTML = '<p class="bad">Gagal: ' + String(e2 && e2.message ? e2.message : e2) + "</p>";
@@ -27280,7 +27295,7 @@ if (typeof document !== "undefined") {
     const out = document.getElementById("initOut");
     btn.disabled = true;
     try {
-      const schema = moduleSchemaFromBase64(DATA.schemaB64);
+      const schema = typeSchemaFromBase64(DATA.initTypeSchemaB64);
       const hash2 = await connection.signAndSendTransaction(
         DATA.sender,
         AccountTransactionType.InitContract,
@@ -27293,7 +27308,7 @@ if (typeof document !== "undefined") {
         { parameters: DATA.initParamJson, schema }
       );
       out.dataset.hash = hash2;
-      out.innerHTML = '<p class="ok">Terkirim.</p><p>Tx hash: <code>' + hash2 + '</code><br><a href="' + EXPLORER + hash2 + '" target="_blank" rel="noopener">Lihat di testnet CCDScan</a></p><p>Setelah Finalized, lihat indeks kontrak di CCDScan dan laporkan ke Agent L.</p>';
+      out.innerHTML = '<p class="ok">Terkirim.</p><p>Tx hash: <code>' + hash2 + '</code><br><a href="' + EXPLORER + '" target="_blank" rel="noopener">Cari di testnet CCDScan (tempel hash di kolom search)</a></p><p>Setelah Finalized, lihat indeks kontrak di CCDScan dan laporkan ke Agent L.</p>';
       log("Init terkirim: " + hash2);
     } catch (e2) {
       out.innerHTML = '<p class="bad">Gagal: ' + String(e2 && e2.message ? e2.message : e2) + "</p>";
@@ -27307,7 +27322,9 @@ if (typeof document !== "undefined") {
 }
 export {
   ContractName_exports as ContractName,
-  serializeInitContractParameters
+  serializeInitContractParameters,
+  serializeTypeValue,
+  typeSchemaFromBase64
 };
 /*! Bundled license information:
 

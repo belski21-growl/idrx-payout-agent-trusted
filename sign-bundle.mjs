@@ -6044,7 +6044,7 @@ if (typeof window !== "undefined") {
 }
 var DATA = typeof window !== "undefined" && window.__DATA__ ? window.__DATA__ : globalThis.__DATA__;
 var TESTNET_GENESIS = "4221332d34e1694168c2a0c0b3fd0f273809612cb13d000d5c2e00e85f50f796";
-var EXPLORER = "https://testnet.ccdscan.io/transactions/";
+var EXPLORER = "https://testnet.ccdscan.io/";
 var logEl = typeof document !== "undefined" ? document.getElementById("log") : null;
 var log = (m) => {
   if (logEl) logEl.textContent += m + "\n";
@@ -6131,7 +6131,7 @@ async function signTx(tx, outId, btnId) {
       { parameters: tx.params, schema }
     );
     out.dataset.hash = hash;
-    out.innerHTML = '<p class="ok">Terkirim.</p><p>Tx hash: <code>' + hash + '</code><br><a href="' + EXPLORER + hash + '" target="_blank" rel="noopener">Lihat di testnet CCDScan</a></p>';
+    out.innerHTML = '<p class="ok">Terkirim.</p><p>Tx hash: <code>' + hash + '</code><br><a href="' + EXPLORER + '" target="_blank" rel="noopener">Cari di testnet CCDScan (tempel hash di kolom search)</a></p>';
     log(tx.label + " terkirim: " + hash);
   } catch (e) {
     out.innerHTML = '<p class="bad">Gagal: ' + String(e && e.message ? e.message : e) + "</p>";
