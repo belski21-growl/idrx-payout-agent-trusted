@@ -13164,6 +13164,19 @@ var logEl = typeof document !== "undefined" ? document.getElementById("log") : n
 var log = (m3) => {
   if (logEl) logEl.textContent += m3 + "\n";
 };
+var FETCH_TIMEOUT_MS = 5e3;
+var FETCH_TIMEOUT_WORK_MS = 3e4;
+async function fetchJson(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs ?? FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { ...options || {}, signal: controller.signal });
+    const body = await res.json();
+    return { res, body };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 function checkRequirements(data) {
   const reasons = [];
   const r2 = data.requirements;
@@ -13228,12 +13241,19 @@ function isValidAddress(addr) {
   }
 }
 async function buildAndCheck(facilitatorUrl, buyer, data, feePayer2) {
-  const res = await fetch(facilitatorUrl.replace(/\/$/, "") + "/build", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ buyerAddress: buyer })
-  });
-  const body = await res.json();
+  let res, body;
+  try {
+    ({ res, body } = await fetchJson(facilitatorUrl.replace(/\/$/, "") + "/build", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ buyerAddress: buyer })
+    }, FETCH_TIMEOUT_WORK_MS));
+  } catch (e2) {
+    if (e2 && e2.name === "AbortError") {
+      return { ok: false, reasons: ["facilitator tidak menjawab dalam 30 detik (/build)"], tx: null };
+    }
+    throw e2;
+  }
   if (!res.ok || !body.ok) {
     return { ok: false, reasons: ["facilitator menolak /build: " + (body.reason || res.status)], tx: null };
   }
@@ -13241,12 +13261,19 @@ async function buildAndCheck(facilitatorUrl, buyer, data, feePayer2) {
   return { ok: check.ok, reasons: check.reasons, tx: body.signedTransaction };
 }
 async function sponsorAndCheck(facilitatorUrl, tx, data, feePayer2, buyer) {
-  const res = await fetch(facilitatorUrl.replace(/\/$/, "") + "/sponsor-sign", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ signedTransaction: tx })
-  });
-  const body = await res.json();
+  let res, body;
+  try {
+    ({ res, body } = await fetchJson(facilitatorUrl.replace(/\/$/, "") + "/sponsor-sign", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ signedTransaction: tx })
+    }, FETCH_TIMEOUT_WORK_MS));
+  } catch (e2) {
+    if (e2 && e2.name === "AbortError") {
+      return { ok: false, reasons: ["facilitator tidak menjawab dalam 30 detik (/sponsor-sign)"], tx: null };
+    }
+    throw e2;
+  }
   if (!res.ok || !body.ok) {
     return { ok: false, reasons: ["facilitator menolak /sponsor-sign: " + (body.reason || res.status)], tx: null };
   }
@@ -13287,7 +13314,7 @@ async function selfCheck() {
   if (!reqCheck.ok) html += '<p class="bad">' + reqCheck.reasons.join("; ") + "</p>";
   try {
     const base = (el("facilitatorUrl")?.value || DATA.facilitatorDefaultUrl).replace(/\/$/, "");
-    const sup = await fetch(base + "/supported").then((r2) => r2.json());
+    const { body: sup } = await fetchJson(base + "/supported");
     if (sup.scheme === "exact" && sup.network === DATA.requirements.network && isValidAddress(sup.feePayer)) {
       feePayer = sup.feePayer;
       html += '<p>Facilitator: <span class="ok">JALAN</span> (' + base + "), feePayer <code>" + feePayer + "</code></p>";
@@ -13298,8 +13325,14 @@ async function selfCheck() {
       html += '<p class="bad">Facilitator menjawab tapi /supported tidak cocok. Isi feePayer manual.</p>';
     }
   } catch (e2) {
-    html += '<p>Facilitator: <span class="bad">BELUM TERJANGKAU</span> (' + (el("facilitatorUrl")?.value || DATA.facilitatorDefaultUrl) + "). Jalankan facilitator.mjs dulu, atau isi feePayer manual di bawah.</p>";
-    log("Facilitator belum terjangkau: " + String(e2 && e2.message ? e2.message : e2));
+    const base = el("facilitatorUrl")?.value || DATA.facilitatorDefaultUrl;
+    if (e2 && e2.name === "AbortError") {
+      html += '<p>Facilitator: <span class="bad">TIDAK MENJAWAB DALAM 5 DETIK</span> (' + base + "). Jalankan facilitator.mjs dulu, atau isi feePayer manual di bawah.</p>";
+      log("Facilitator tidak menjawab dalam 5 detik: timeout");
+    } else {
+      html += '<p>Facilitator: <span class="bad">BELUM TERJANGKAU</span> (' + base + "). Jalankan facilitator.mjs dulu, atau isi feePayer manual di bawah.</p>";
+      log("Facilitator belum terjangkau: " + String(e2 && e2.message ? e2.message : e2));
+    }
   }
   if (selfEl) selfEl.innerHTML = html;
   log("Periksa mandiri: " + (selfCheckOk ? "COCOK" : "ADA YANG BELUM COCOK, tombol bangun tetap mati"));
