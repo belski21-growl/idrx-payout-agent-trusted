@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDRX Payout Agent - Trusted: record payout (testnet)</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2em auto; padding: 0 1em; line-height: 1.5; }
+.warn { background: #fff3cd; border: 1px solid #d9a400; padding: 1em; border-radius: 6px; }
+.ok { color: #0a7a0a; font-weight: bold; }
+.bad { color: #b00020; font-weight: bold; }
+button { font-size: 1.05em; padding: 0.6em 1.2em; margin: 0.4em 0; }
+button:disabled { opacity: 0.45; }
+code { word-break: break-all; font-size: 0.85em; }
+details { margin: 0.5em 0; }
+#log { white-space: pre-wrap; background: #f4f4f4; padding: 0.8em; border-radius: 6px; font-size: 0.9em; }
+</style>
+<script>window.__DATA__ = {"sender": "3AbSer5yzqKSH84EPmtwnATdhnzhqZQMZz46HTdaLQZigxRsV3", "energy": 30000, "contractIndex": 13177, "tx": {"label": "recordPayout (record payout Celo pertama)", "contract": "payout-audit-trail", "receive": "recordPayout", "index": 13177, "schemaB64": "//8DAQAAABIAAABwYXlvdXQtYXVkaXQtdHJhaWwBAAsCAAAADAAAAHJlY29yZFBheW91dAQUAAMAAAAHAAAAdHhfaGFzaBYCCwAAAGFtb3VudF9pZHJ4BQkAAAByZWNpcGllbnQWAhUDAAAABQAAAFBhcnNlAgMAAABMb2cCCAAAAE5vdE93bmVyAgQAAAB2aWV3BRACFAAEAAAABwAAAHR4X2hhc2gWAgsAAABhbW91bnRfaWRyeAUJAAAAcmVjaXBpZW50FgIQAAAAdGltZXN0YW1wX21pbGxpcwUVAwAAAAUAAABQYXJzZQIDAAAATG9nAggAAABOb3RPd25lcgIA", "params": {"tx_hash": "0xf9f01ba3f6c8f867838b25d38c8ebd4e4fdd2ad8872ed7c27a4cf2f61cf7147c", "amount_idrx": 1843970, "recipient": "0xAC9BD03F89C71A028107809432F27CbE16DF1aF8"}, "expectedHex": "4200000030786639663031626133663663386638363738333862323564333863386562643465346664643261643838373265643763323761346366326636316366373134376302231c00000000002a000000307841433942443033463839433731413032383130373830393433324632374362453136444631614638"}, "record": {"txHash": "0xf9f01ba3f6c8f867838b25d38c8ebd4e4fdd2ad8872ed7c27a4cf2f61cf7147c", "amountSmallest": 1843970, "amountHuman": "18439.7", "recipient": "0xAC9BD03F89C71A028107809432F27CbE16DF1aF8", "payoutFinishedAt": "2026-11-27T14:37:10.554Z", "payoutFinishedMs": 1795790230554, "payoutBlock": "83889462"}};</script>
+<script>
+window.__showRetry = function () {
+  var row = document.getElementById('retryRow');
+  if (row) row.style.display = 'block';
+};
+window.addEventListener('error', function (e) {
+  var m = 'Gagal memuat library: ' + (e && e.message ? e.message : e);
+  if (!window.__BUNDLE_LOADED__) {
+    var el = document.getElementById('selfcheck');
+    if (el) el.innerHTML = '<p class="bad">' + m + '</p>';
+    window.__showRetry();
+  }
+  var log = document.getElementById('log');
+  if (log) log.textContent += m + String.fromCharCode(10);
+}, true);
+setTimeout(function () {
+  if (!window.__BUNDLE_LOADED__) {
+    var el = document.getElementById('selfcheck');
+    if (el) el.innerHTML = '<p class="bad">Library tidak selesai dimuat dalam 20 detik. Tekan tombol di bawah untuk coba lagi.</p>';
+    window.__showRetry();
+  } else if (!window.__SELFCHECK_DONE__) {
+    var el2 = document.getElementById('selfcheck');
+    if (el2) el2.innerHTML = '<p class="bad">Library termuat, tapi periksa mandiri tidak selesai dalam 20 detik. Tekan tombol di bawah untuk coba lagi.</p>';
+    window.__showRetry();
+  }
+}, 20000);
+</script>
+</head>
+<body>
+<h1>IDRX Payout Agent - Trusted: record payout pertama (testnet)</h1>
+<div class="warn">
+<b>Baca dulu.</b> Halaman ini hanya untuk Concordium <b>testnet</b>. Pastikan wallet Concordium di
+browser sudah di <b>testnet</b> (bukan mainnet) dan akun yang terhubung adalah
+<code>3AbSer5yzqKSH84EPmtwnATdhnzhqZQMZz46HTdaLQZigxRsV3</code>. Satu transaksi: recordPayout ke kontrak audit-trail
+<code>&lt;13177,0&gt;</code>, energy 30000, amount 0 CCD. Hanya owner yang bisa record.
+Tidak ada private key yang diminta atau dikirim ke mana pun: wallet yang menandatangani
+di browser.
+</div>
+
+<p>Record yang akan ditulis (payout Celo 27 Nov 2026, blok 83889462):</p>
+<ul>
+<li>Tx hash Celo: <code>0xf9f01ba3f6c8f867838b25d38c8ebd4e4fdd2ad8872ed7c27a4cf2f61cf7147c</code></li>
+<li>Jumlah: <b>18439.7 IDRX</b> (1843970 unit terkecil)</li>
+<li>Penerima: <code>0xAC9BD03F89C71A028107809432F27CbE16DF1aF8</code></li>
+<li>Waktu payout Celo: <b>2026-11-27T14:37:10.554Z</b> (epoch-ms 1795790230554)</li>
+</ul>
+<p>Catatan: waktu yang tersimpan di kontrak adalah waktu blok Concordium saat record ditulis
+(slot time), bukan waktu payout Celo di atas. Waktu Celo di atas hanya untuk pengecekan
+sebelum approve.</p>
+
+<h2>0. Periksa mandiri (otomatis)</h2>
+<p>Halaman ini menghitung ulang byte parameter recordPayout dari data yang sama dengan
+payload yang sudah diverifikasi dan membandingkannya dengan byte yang diharapkan.
+Tombol record hanya aktif kalau <b>COCOK</b>.</p>
+<div id="selfcheck">Memuat library...</div>
+<p id="retryRow" style="display:none"><button onclick="location.reload()">Coba lagi</button></p>
+
+<h2>1. Hubungkan wallet</h2>
+<button id="connectBtn" disabled>Hubungkan Concordium Wallet</button>
+<div id="account">Belum terhubung.</div>
+
+<h2>2. Transaksi: recordPayout</h2>
+<p>Tulis record payout pertama ke kontrak audit-trail <code>&lt;13177,0&gt;</code>.
+Setelah transaksi ini final, record bisa dibaca lewat view di kontrak yang sama.</p>
+<button id="txBtn" disabled>Sign dan kirim record</button>
+<div id="txOut"></div>
+
+<h2>Log</h2>
+<div id="log"></div>
+
+<script type="module" src="./record-bundle.mjs?v=3"></script>
+</body>
+</html>
